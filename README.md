@@ -7,9 +7,8 @@ A web app where you fill a form and see a live resume preview.
 - Live preview
 - Two layouts: Classic and Sidebar
 - Accent color and font switch
-- PDF download (print CSS, A4)
+- PDF download 
 - Data saved in LocalStorage
-- Works on mobile and desktop
 
 ## Run
 Open `index.html` in a browser.
@@ -19,3 +18,4 @@ Open `index.html` in a browser.
 
 ## Created by
 Ridhima Agarwal
+26/A05/021
