@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<head>
+  <title>Resume Builder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <h1>Resume Builder</h1>
+    <label>Layout
+      <select id="template">
+        <option value="classic">Classic</option>
+        <option value="sidebar">Sidebar</option>
+      </select>
+    </label>
+    <label>Font
+      <select id="font">
+        <option value="Arial, sans-serif">Arial</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Verdana, sans-serif">Verdana</option>
+      </select>
+    </label>
+    <label>Color <input type="color" id="color"></label>
+    <button id="download">Download PDF</button>
+  </header>
+
+  <main class="app">
+    <form id="form"></form>
+    <div id="resume"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

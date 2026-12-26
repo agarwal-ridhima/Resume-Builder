@@ -1,0 +1,254 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  background: #eef1f5;
+  color: #1f2937;
+}
+
+/* Top bar */
+.toolbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #111827;
+  color: white;
+}
+
+.toolbar h1 {
+  font-size: 20px;
+  margin-right: auto;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+input[type="color"] {
+  width: 44px;
+  height: 34px;
+  padding: 2px;
+  vertical-align: middle;
+}
+
+button {
+  cursor: pointer;
+  background: white;
+  color: #1f2937;
+}
+
+#download {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+}
+
+/* Form on the left, preview on the right */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  padding: 24px;
+  align-items: start;
+}
+
+fieldset {
+  border: none;
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+legend {
+  float: left;
+  width: 100%;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+legend+* {
+  clear: both;
+}
+
+label.field {
+  display: block;
+  font-size: 13px;
+  color: #4b5563;
+  margin-bottom: 10px;
+}
+
+label.field input,
+label.field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.entry {
+  margin-bottom: 14px;
+}
+
+div.entry {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 14px;
+}
+
+button[data-remove] {
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+/* Resume (--accent is set from JavaScript) */
+#resume {
+  --accent: #1d4ed8;
+  background: white;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 16mm;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+#resume header {
+  border-bottom: 4px solid var(--accent);
+  padding-bottom: 12px;
+}
+
+#resume h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+#resume h3 {
+  font-size: 16px;
+  color: var(--accent);
+  border-bottom: 1px solid #d1d5db;
+  margin: 20px 0 10px;
+}
+
+#resume p {
+  white-space: pre-line;
+}
+
+.item {
+  margin-bottom: 12px;
+  break-inside: avoid;
+}
+
+/* Template 2: sidebar */
+#resume.sidebar {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0 24px;
+  align-content: start;
+}
+
+#resume.sidebar header {
+  grid-column: 1 / -1;
+  background: var(--accent);
+  padding: 20px;
+  border: none;
+  color: white;
+}
+
+#resume.sidebar header h2 {
+  color: white;
+}
+
+.sidebar aside {
+  border-right: 1px solid #d1d5db;
+  padding-right: 16px;
+}
+
+/* Mobile */
+@media screen and (max-width: 800px) {
+  .toolbar {
+    position: static;
+    padding: 12px;
+  }
+
+  .toolbar h1 {
+    width: 100%;
+  }
+
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  #resume {
+    padding: 20px;
+    min-height: 0;
+  }
+
+  #resume.sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar aside {
+    border: none;
+    padding: 0;
+  }
+}
+
+/* PDF / print: only the resume */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+
+  .toolbar,
+  #form {
+    display: none;
+  }
+
+  body {
+    background: white;
+  }
+
+  .app {
+    display: block;
+    padding: 0;
+  }
+
+  #resume {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Desktop: preview stays on screen while you scroll the form */
+@media screen and (min-width: 801px) {
+  #resume {
+    position: sticky;
+    top: 88px;
+    height: calc(100vh - 112px);
+    min-height: 0;
+    overflow: auto;
+  }
+}
