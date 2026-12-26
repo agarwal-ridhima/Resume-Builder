@@ -1,6 +1,6 @@
 # Resume Builder
 
-A web app where you fill a form and see a live resume preview. Built with HTML, CSS and JavaScript only.
+A web app where you fill a form and see a live resume preview. 
 
 ## Features
 - Add and remove education, skills, projects and experience
@@ -17,7 +17,5 @@ Open `index.html` in a browser.
 ## Live site
 [add your link]
 
-## Author
-[your name]
-# Resume-Builder
-sse task
+## Created by
+Ridhima Agarwal
