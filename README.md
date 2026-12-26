@@ -2,7 +2,7 @@
 
 A form-based resume builder with a live preview.
 
-**Live site:** 
+**Live site:** https://agarwal-ridhima.github.io/Resume-Builder/
 
 ## Features
 - Add and remove multiple education, project and experience entries
