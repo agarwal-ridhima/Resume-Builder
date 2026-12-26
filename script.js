@@ -1,151 +1,135 @@
-const personal = ['name', 'title', 'email', 'phone', 'location', 'link', 'summary'];
-
-// Sections that can have many entries, and the fields in each
-const sections = {
-  education: ['degree', 'school', 'year'],
-  skills: ['skill'],
-  projects: ['name', 'link', 'description'],
-  experience: ['role', 'company', 'duration', 'description']
-};
-
-// All app data lives in this one object
-let data = {
-  personal: {},
-  education: [{}],
-  skills: [{}],
-  projects: [{}],
-  experience: [{}],
-  template: 'classic',
-  font: 'Arial, sans-serif',
-  color: '#1d4ed8'
-};
-
-// Load saved data
-try {
-  const saved = JSON.parse(localStorage.getItem('resume'));
-  if (saved) data = { ...data, ...saved };
-} catch (e) {
-  console.log('Could not load saved data');
-}
-
 const form = document.getElementById('form');
 const resume = document.getElementById('resume');
 
-const capital = word => word[0].toUpperCase() + word.slice(1);
+// Fields for each section that can have many entries
+const fields = {
+  education: ['Degree', 'School / College', 'Year', 'Details'],
+  projects: ['Project name', 'Tech used', 'Link', 'Details'],
+  experience: ['Role', 'Company', 'Duration', 'Details']
+};
 
-// Stops typed text from being treated as HTML
-function safe(text = '') {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML.replace(/"/g, '&quot;');
+const defaults = {
+  name: '', title: '', email: '', phone: '', location: '', link: '',
+  summary: '', skills: '',
+  color: '#1f4e79', font: 'Arial, sans-serif', template: 'classic',
+  education: [['', '', '', '']],
+  projects: [['', '', '', '']],
+  experience: [['', '', '', '']]
+};
+
+const data = { ...defaults, ...JSON.parse(localStorage.getItem('resume')) };
+
+function escapeHTML(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-// Create one input box (textarea for long text)
-function field(section, key, value, index = '') {
-  const attrs = `data-section="${section}" data-key="${key}" data-index="${index}"`;
-  const box = key === 'summary' || key === 'description'
-    ? `<textarea rows="3" ${attrs}>${safe(value)}</textarea>`
-    : `<input ${attrs} value="${safe(value)}">`;
-  return `<label class="field">${capital(key)}${box}</label>`;
+function showEntries(section) {
+  document.getElementById(section).innerHTML = data[section].map((entry, i) => `
+    <div class="entry">
+      ${fields[section].map((label, j) => {
+    const attrs = `data-section="${section}" data-i="${i}" data-j="${j}" placeholder="${label}"`;
+    return label === 'Details'
+      ? `<textarea ${attrs}>${escapeHTML(entry[j])}</textarea>`
+      : `<input ${attrs} value="${escapeHTML(entry[j])}">`;
+  }).join('')}
+      <button type="button" data-remove="${section}" data-i="${i}">Remove</button>
+    </div>
+  `).join('');
 }
 
-// Build the form (only on page load and on add/remove)
-function renderForm() {
-  let html = '<fieldset class="entry"><legend>Personal details</legend>';
-  html += personal.map(key => field('personal', key, data.personal[key])).join('');
-  html += '</fieldset>';
+function sectionHTML(section, heading) {
+  const items = data[section]
+    .filter(entry => entry.join('').trim())
+    .map(entry => {
+      const [main, sub, extra, details] = entry.map(escapeHTML);
+      return `
+        <div class="item">
+          <h3>${main}</h3>
+          <p>${[sub, extra].filter(Boolean).join(' | ')}</p>
+          <p class="text">${details}</p>
+        </div>`;
+    })
+    .join('');
 
-  for (const name in sections) {
-    html += `<fieldset><legend>${capital(name)}</legend>`;
-    data[name].forEach((entry, i) => {
-      html += '<div class="entry">';
-      html += sections[name].map(key => field(name, key, entry[key], i)).join('');
-      html += `<button type="button" data-remove="${name}" data-index="${i}">Remove</button></div>`;
-    });
-    html += `<button type="button" data-add="${name}">+ Add</button></fieldset>`;
-  }
-  form.innerHTML = html;
+  return items ? `<h2>${heading}</h2>${items}` : '';
 }
 
-// Build the live preview
-function renderResume() {
-  const p = data.personal;
-  const contact = [p.email, p.phone, p.location, p.link].filter(Boolean).map(safe).join(' | ');
+function update() {
+  const contact = [data.email, data.phone, data.location, data.link]
+    .filter(Boolean)
+    .map(item => `<p>${escapeHTML(item)}</p>`)
+    .join('');
 
-  // Makes one resume section, skipping empty entries
-  function block(name, template) {
-    const filled = data[name].filter(entry => Object.values(entry).some(Boolean));
-    if (!filled.length) return '';
-    return `<section><h3>${capital(name)}</h3>${filled.map(template).join('')}</section>`;
-  }
+  const skills = data.skills
+    .split(',')
+    .map(skill => skill.trim())
+    .filter(Boolean)
+    .map(escapeHTML)
+    .join(', ');
 
-  const education = block('education', e =>
-    `<div class="item"><strong>${safe(e.degree)}</strong><div>${safe(e.school)}</div><div>${safe(e.year)}</div></div>`);
-  const skills = block('skills', s => `<div>• ${safe(s.skill)}</div>`);
-  const projects = block('projects', x =>
-    `<div class="item"><strong>${safe(x.name)}</strong><div>${safe(x.link)}</div><p>${safe(x.description)}</p></div>`);
-  const experience = block('experience', x =>
-    `<div class="item"><strong>${safe(x.role)}</strong><div>${safe(x.company)} ${safe(x.duration)}</div><p>${safe(x.description)}</p></div>`);
-  const summary = p.summary ? `<section><h3>Summary</h3><p>${safe(p.summary)}</p></section>` : '';
-
-  const header = `<header><h2>${safe(p.name) || 'Your Name'}</h2><div>${safe(p.title)}</div><div>${contact}</div></header>`;
-
-  if (data.template === 'sidebar') {
-    resume.innerHTML = `${header}<aside>${skills}${education}</aside><div>${summary}${experience}${projects}</div>`;
-  } else {
-    resume.innerHTML = header + summary + education + skills + projects + experience;
-  }
+  resume.innerHTML = `
+    <header>
+      <h1>${escapeHTML(data.name || 'Your Name')}</h1>
+      <p>${escapeHTML(data.title)}</p>
+    </header>
+    <aside>
+      ${contact ? '<h2>Contact</h2>' + contact : ''}
+      ${skills ? `<h2>Skills</h2><p class="skills">${skills}</p>` : ''}
+    </aside>
+    <main>
+      ${data.summary ? `<h2>Summary</h2><p class="text">${escapeHTML(data.summary)}</p>` : ''}
+      ${sectionHTML('experience', 'Experience')}
+      ${sectionHTML('projects', 'Projects')}
+      ${sectionHTML('education', 'Education')}
+    </main>`;
 
   resume.className = data.template;
   resume.style.fontFamily = data.font;
   resume.style.setProperty('--accent', data.color);
+
+  document.querySelectorAll('[data-template]').forEach(button => {
+    button.classList.toggle('active', button.dataset.template === data.template);
+  });
+
+  localStorage.setItem('resume', JSON.stringify(data));
 }
 
-function save() {
-  try {
-    localStorage.setItem('resume', JSON.stringify(data));
-  } catch (e) {
-    console.log('Could not save');
-  }
-}
-
-function update() {
-  renderResume();
-  save();
-}
-
-// Typing in the form
 form.addEventListener('input', event => {
-  const { section, key, index } = event.target.dataset;
-  if (section === 'personal') data.personal[key] = event.target.value;
-  else data[section][index][key] = event.target.value;
+  const { name, value, dataset } = event.target;
+
+  if (dataset.section) {
+    data[dataset.section][dataset.i][dataset.j] = value;
+  } else {
+    data[name] = value;
+  }
   update();
 });
 
-// Add and remove buttons
 form.addEventListener('click', event => {
-  const { add, remove, index } = event.target.dataset;
-  if (add) data[add].push({});
-  else if (remove) data[remove].splice(index, 1);
-  else return;
-  renderForm();
+  const { add, remove, template, i } = event.target.dataset;
+
+  if (add) {
+    data[add].push(['', '', '', '']);
+    showEntries(add);
+  }
+  if (remove) {
+    data[remove].splice(i, 1);
+    showEntries(remove);
+  }
+  if (template) data.template = template;
+  if (event.target.id === 'download') window.print();
+
   update();
 });
 
-// Pressing Enter should not reload the page
 form.addEventListener('submit', event => event.preventDefault());
 
-// Layout, font and color controls
-['template', 'font', 'color'].forEach(id => {
-  const control = document.getElementById(id);
-  control.value = data[id];
-  control.addEventListener('input', () => {
-    data[id] = control.value;
-    update();
-  });
-});
-
-document.getElementById('download').addEventListener('click', () => window.print());
-
-renderForm();
-renderResume();
+for (const element of form.elements) {
+  if (element.name) element.value = data[element.name];
+}
+Object.keys(fields).forEach(showEntries);
+update();

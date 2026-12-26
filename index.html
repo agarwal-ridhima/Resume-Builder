@@ -1,32 +1,55 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Resume Builder</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="toolbar">
+  <form id="form">
     <h1>Resume Builder</h1>
-    <label>Layout
-      <select id="template">
-        <option value="classic">Classic</option>
-        <option value="sidebar">Sidebar</option>
-      </select>
-    </label>
-    <label>Font
-      <select id="font">
-        <option value="Arial, sans-serif">Arial</option>
-        <option value="Georgia, serif">Georgia</option>
-        <option value="Verdana, sans-serif">Verdana</option>
-      </select>
-    </label>
-    <label>Color <input type="color" id="color"></label>
-    <button id="download">Download PDF</button>
-  </header>
 
-  <main class="app">
-    <form id="form"></form>
-    <div id="resume"></div>
-  </main>
+    <div class="toolbar">
+      <button type="button" data-template="classic">Classic</button>
+      <button type="button" data-template="sidebar">Sidebar</button>
+      <label>Color <input type="color" name="color"></label>
+      <label>Font
+        <select name="font">
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+        </select>
+      </label>
+      <button type="button" id="download">Download PDF</button>
+    </div>
+
+    <h2>Personal details</h2>
+    <input name="name" placeholder="Full name">
+    <input name="title" placeholder="Job title">
+    <input name="email" type="email" placeholder="Email">
+    <input name="phone" type="tel" placeholder="Phone">
+    <input name="location" placeholder="City">
+    <input name="link" placeholder="GitHub / LinkedIn link">
+    <textarea name="summary" placeholder="Short summary"></textarea>
+
+    <h2>Skills</h2>
+    <input name="skills" placeholder="HTML, CSS, JavaScript">
+
+    <h2>Education</h2>
+    <div id="education"></div>
+    <button type="button" data-add="education">+ Add education</button>
+
+    <h2>Projects</h2>
+    <div id="projects"></div>
+    <button type="button" data-add="projects">+ Add project</button>
+
+    <h2>Experience</h2>
+    <div id="experience"></div>
+    <button type="button" data-add="experience">+ Add experience</button>
+  </form>
+
+  <div id="resume"></div>
 
   <script src="script.js"></script>
 </body>
